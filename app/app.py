@@ -26,7 +26,8 @@ def tampilkan_sidebar(
     with st.sidebar:
         st.header("Cara Pakai")
         st.markdown(
-            f"1. Unggah foto sayuran berformat {daftar_format} (maks. {MAX_MB} MB).\n"
+            f"1. Pilih sumber gambar: **Unggah Foto** ({daftar_format}, maks. {MAX_MB} MB) "
+            "atau **Kamera**.\n"
             "2. Periksa pratinjau foto yang muncul.\n"
             "3. Klik tombol **Klasifikasikan** untuk melihat hasil."
         )
@@ -90,8 +91,8 @@ def main() -> None:
 
     st.title("AgroClass")
     st.write(
-        "Unggah foto sayuran untuk mengklasifikasikan jenisnya menggunakan "
-        "model deep learning."
+        "Unggah foto atau gunakan kamera untuk mengklasifikasikan jenis sayuran "
+        "menggunakan model deep learning."
     )
 
     try:
@@ -105,25 +106,38 @@ def main() -> None:
         return
 
     daftar_format = ", ".join(ext.upper() for ext in sorted(ALLOWED_EXTENSIONS))
-    file_unggah = st.file_uploader(
-        f"Pilih foto sayuran ({daftar_format}, maks. {MAX_MB} MB)",
-        type=sorted(ALLOWED_EXTENSIONS),
+    sumber = st.radio(
+        "Sumber gambar",
+        options=["Unggah Foto", "Kamera"],
+        horizontal=True,
     )
 
-    if file_unggah is None:
+    if sumber == "Unggah Foto":
+        file_gambar = st.file_uploader(
+            f"Pilih foto sayuran ({daftar_format}, maks. {MAX_MB} MB)",
+            type=sorted(ALLOWED_EXTENSIONS),
+        )
+    else:
+        st.caption(
+            "Izinkan akses kamera pada browser. Kamera bekerja pada localhost atau HTTPS."
+        )
+        file_gambar = st.camera_input("Ambil foto sayuran")
+
+    if file_gambar is None:
         return
 
-    pesan_error = validasi_file(file_unggah)
+    pesan_error = validasi_file(file_gambar)
     if pesan_error is not None:
         st.error(pesan_error)
         return
 
-    st.image(file_unggah, caption="Pratinjau gambar", width="stretch")
+    if sumber == "Unggah Foto":
+        st.image(file_gambar, caption="Pratinjau gambar", width="stretch")
 
     if st.button("Klasifikasikan", type="primary"):
         try:
             with st.spinner("Menganalisis gambar..."):
-                arr = siapkan_gambar(file_unggah)
+                arr = siapkan_gambar(file_gambar)
                 hasil = prediksi(model, class_names, arr, top_k=TOP_K)
         except ValueError as err:
             st.error(f"Gagal memproses prediksi: {err}")
