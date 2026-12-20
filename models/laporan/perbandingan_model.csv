@@ -1,0 +1,4 @@
+Model,Akurasi,Presisi,Recall,Macro F1,ms/gambar,Parameter,Ukuran (MB)
+Baseline (tebakan acak),0.0667,,,,,,
+CNN custom,0.9063,0.9141,0.9063,0.9068,0.98,394191.0,4.8
+MobileNetV2,0.9987,0.9987,0.9987,0.9987,2.0,2277199.0,22.1

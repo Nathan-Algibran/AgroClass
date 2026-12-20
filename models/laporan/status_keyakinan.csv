@@ -1,0 +1,7 @@
+data,status,porsi_%,akurasi_%
+val,hijau,100.0,99.9
+val,kuning,0.0,
+val,merah,0.0,
+test,hijau,100.0,99.9
+test,kuning,0.0,
+test,merah,0.0,
